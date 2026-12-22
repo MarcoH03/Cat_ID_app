@@ -7,6 +7,7 @@ Home Screen as a web app and is hosted for free on GitHub Pages. The interface i
 
 - **Carnet:** his identity card, with the most recent photo in the album, age, weight and so on. Flip it to see the rest
   (chip, allergies, vet with a call button).
+  The cat peeking over it takes the colours of his breed, or of the coat you pick.
 - **Álbum:** a calendar with a photo for each day since he came home, or every photo in a grid. Take photos on the spot or
   pick many at once from the gallery: each one goes to the day it was taken (read from the photo itself). ▶ plays them in order.
 - **Salud:** vaccines, deworming and vet visits, both given and pending. Marking one as given can schedule the next. Also his weight.
@@ -42,7 +43,9 @@ python3 -m http.server 8080   # then open http://localhost:8080
 ```
 js/store.js      every record (profile, photos, doses, notes, to-dos), in memory and saved to IndexedDB
 js/photos.js     date from EXIF, resizing, thumbnails
-js/doodles.js    hand-drawn outlines, icons and cats
+js/doodles.js    hand-drawn outlines and icons
+js/cats.js       the drawn cat: breeds, coats and poses
+js/theme.js      light and dark mode, and the colour of each section
 js/reminders.js  calendar file and icon badge
 js/backup.js     .zip backup and restore
 js/cloud.js      sync through a private GitHub repository

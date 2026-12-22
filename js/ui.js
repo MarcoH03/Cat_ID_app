@@ -1,7 +1,8 @@
 // Shared building blocks: pages, sheets, messages, form fields, photos.
 import { html, useState, useEffect, useRef } from './vendor/preact-htm.js';
-import { subscribe } from './store.js';
-import { Sketch, Icon, Marker, SleepCat } from './doodles.js';
+import { subscribe, profile } from './store.js';
+import { Sketch, Icon, Marker } from './doodles.js';
+import { SleepCat, coatOf } from './cats.js';
 import { photoUrl, cachedUrl } from './photos.js';
 
 export function useStore() {
@@ -129,7 +130,7 @@ export function Button({ kind = 'plain', icon, children, class: cls = '', as = '
 
 export const Section = ({ title, action, children }) => html`<section><div class="section-head"><h2>${title}</h2>${action}</div>${children}</section>`;
 
-export const Empty = ({ title, text, children }) => html`<div class="empty"><${SleepCat} /><h3>${title}</h3>${text && html`<p>${text}</p>`}${children}</div>`;
+export const Empty = ({ title, text, children }) => html`<div class="empty"><${SleepCat} coat=${coatOf(profile())} /><h3>${title}</h3>${text && html`<p>${text}</p>`}${children}</div>`;
 
 export function Tabs({ options, value, onChange, label }) {
   return html`<${Sketch} class="tabs" role="tablist" aria-label=${label} r=${16} seed=${9} fill="var(--sheet)" twice=${false}>

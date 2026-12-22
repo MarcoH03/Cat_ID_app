@@ -1,4 +1,4 @@
-// Everything that looks drawn by hand: wobbly boxes, icons and cats.
+// Everything that looks drawn by hand: wobbly boxes and icons. The cats are in cats.js.
 import { html, useState, useLayoutEffect, useEffect, useRef } from './vendor/preact-htm.js';
 
 // ---------- Wobbly outlines ----------
@@ -84,7 +84,7 @@ export function Sketch({ as = 'div', seed = 1, r, amp, fill, stroke = 2, twice =
   return html`<${as} ref=${ref} class=${`sk ${cls}`} ...${rest}>
     ${p && html`<svg class="sk-ink" width=${size.w} height=${size.h} aria-hidden="true">
       ${fill && html`<path d=${p.fill} style=${`fill:${fill}`} transform="translate(1.5 2)" />`}
-      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width=${stroke}><path d=${p.line} />${twice && html`<path d=${p.again} opacity=".45" stroke-width=${stroke * 0.7} />`}</g>
+      <g fill="none" style="stroke:var(--line)" stroke-linecap="round" stroke-width=${stroke}><path d=${p.line} />${twice && html`<path d=${p.again} opacity=".45" stroke-width=${stroke * 0.7} />`}</g>
     </svg>`}
     ${children}
   </${as}>`;
@@ -138,46 +138,6 @@ export function Icon({ name, size = 24, fill = 'none', w = 1.9 }) {
 
 const PAW = 'M12 12.200c3 0 5.800 3.200 5.500 6-.3 2.500-3.200 2.300-5.500 2.300s-5.200.2-5.500-2.300c-.3-2.800 2.500-6 5.500-6ZM4.500 9.500c1.300-.3 2.600 1 2.800 2.600.2 1.500-.6 2.700-1.800 2.800-1.300.1-2.500-1.100-2.700-2.600-.1-1.400.5-2.600 1.700-2.800ZM9 4.200c1.400-.1 2.500 1.400 2.500 3.200s-1 3.200-2.300 3.200-2.400-1.400-2.500-3.100S7.700 4.300 9 4.200ZM15.100 4.200c1.300.1 2.300 1.600 2.200 3.300s-1.200 3.200-2.500 3.100-2.300-1.500-2.200-3.300 1.200-3.200 2.500-3.100ZM19.500 9.500c1.200.2 1.800 1.400 1.700 2.800-.2 1.500-1.400 2.700-2.700 2.600-1.200-.1-2-1.300-1.800-2.800.2-1.600 1.500-2.900 2.800-2.600Z';
 export const Paw = ({ size = 24, solid = true, class: cls = '' }) => html`<svg class=${`icon paw ${cls}`} width=${size} height=${size} viewBox="0 0 24 24" fill=${solid ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.500" stroke-linejoin="round" aria-hidden="true"><path d=${PAW} /></svg>`;
-
-// ---------- Cats ----------
-
-const INK = { fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-
-/** Peeks over whatever it sits on. Poke it. */
-export function PeekCat({ happy }) {
-  return html`<svg class="peek" viewBox="0 0 130 72" aria-hidden="true" ...${INK}>
-    <path class="cat-fur" d="M18 74C12 54 14 38 22 29 19 20 18 12 19 4c9 3 18 8 25 15 14-4 29-4 42 0 7-7 15-12 25-15 1 8 0 16-3 25 8 9 10 25 4 45Z" />
-    <path class="cat-pink" stroke="none" d="M25 12c5 2 9 5 13 9l-10 7c-2-5-3-10-3-16ZM105 12c-5 2-9 5-13 9l10 7c2-5 3-10 3-16Z" />
-    <path d="M58 19l1 8M65 18v10M72 19l-1 8" />
-    ${happy
-      ? html`<path d="M37 46c3-6 11-6 14 0M79 46c3-6 11-6 14 0" />`
-      : html`<g class="blink"><ellipse class="cat-eye" cx="44" cy="43" rx="7.500" ry="8.500" /><ellipse class="cat-eye" cx="86" cy="43" rx="7.500" ry="8.500" /><g class="pupils" fill="currentColor" stroke="none"><ellipse cx="45" cy="44" rx="3.600" ry="6" /><ellipse cx="85" cy="44" rx="3.600" ry="6" /></g></g>`}
-    <path fill="currentColor" d="M62 52c2-1 4-1 6 0l-3 3.500Z" />
-    <path d="M65 56c-1 5-7 5-8 1M65 56c1 5 7 5 8 1M30 52 10 48M30 57l-19 3M100 52l20-4M100 57l19 3" />
-  </svg>`;
-}
-/** Its paws go on top of whatever it peeks over. */
-export const PeekPaws = () => html`<svg class="peek-paws" viewBox="0 0 130 26" aria-hidden="true" ...${INK}>
-  <path class="cat-fur" d="M23 14C22 5 28 2 35 2s13 3 12 12-6 10-12 10-11-1-12-10ZM83 14C82 5 88 2 95 2s13 3 12 12-6 10-12 10-11-1-12-10Z" /><path d="M31 16v7M39 16v7M91 16v7M99 16v7" />
-</svg>`;
-
-/** Fast asleep, for screens with nothing on them yet. */
-export const SleepCat = () => html`<svg class="sleepcat" viewBox="0 0 210 120" aria-hidden="true" ...${INK}>
-  <path class="cat-fur" d="M34 104C24 62 70 34 120 36c46 2 74 34 66 70-3 4-150 4-152-2Z" />
-  <path d="M132 40l-3 12M146 45l-5 11M159 53l-7 10" />
-  <path class="cat-fur" d="M186 98c6 14-10 16-34 15-28-1-52 2-66-3-8-3-5-11 4-11 20 0 44 5 64-1" />
-  <path class="cat-fur" d="M22 84c0-8 3-15 8-20-1-8 0-15 2-22 7 3 13 7 17 12 8-2 16-2 23 0 5-5 11-9 18-11 1 7 1 14-1 22 5 6 7 13 6 21-3 17-17 25-37 25S24 102 22 84Z" />
-  <path d="M35 82c3 5 10 5 13 0M69 82c3 5 10 5 13 0M34 92l-15-1M35 97l-14 4M83 92l15-1M82 97l14 4M58 90c-1 5-7 4-8 1M58 90c1 5 7 4 8 1" />
-  <path fill="currentColor" d="M55 87c2-1 4-1 6 0l-3 3Z" />
-  <g class="zzz"><path d="M104 26l10-1-9 11 10-1" /><path d="M122 10l13-1-12 14 13-1" /></g>
-</svg>`;
-
-/** Stand-in for the carnet's photo until there's one. */
-export const FaceCat = () => html`<svg class="facecat" viewBox="0 0 120 120" aria-hidden="true" ...${INK}>
-  <path class="cat-fur" d="M16 66c0-11 3-20 9-27-2-10-2-19 0-28 9 3 17 9 22 15 9-2 18-2 27 0 5-7 12-12 21-15 2 9 2 18 0 28 6 7 9 16 9 27 0 24-18 38-44 38S16 90 16 66Z" />
-  <path d="M55 27l1 8M61 26v10M67 27l-1 8M36 62c-1-5 3-9 7-7 3 1 3 6 0 8-2 1-4 3-4 5M39 73v.5M78 62c-1-5 3-9 7-7 3 1 3 6 0 8-2 1-4 3-4 5M81 73v.5M60 77c-1 6-8 6-9 1M60 77c1 6 8 6 9 1M26 76 8 74M27 82 9 86M94 76l18-2M93 82l18 4" />
-  <path fill="currentColor" d="M56 73c3-1 6-1 8 0l-4 4Z" />
-</svg>`;
 
 /** Paws popping out of a spot on screen, to celebrate small things. */
 export function celebrate(el) {

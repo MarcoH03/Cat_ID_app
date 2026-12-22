@@ -1,9 +1,10 @@
 // Home: Anakin's identity card, plus what's going on today.
-import { html, useState } from '../vendor/preact-htm.js';
+import { html, useState, useRef } from '../vendor/preact-htm.js';
 import { profile, hasProfile, put, photos, coverOf, weights, kg, dayAtHome, dosesDue, KINDS, LISTS, todos } from '../store.js';
 import { age, short, relative, today, plural } from '../dates.js';
-import { Page, Button, Photo, Section, FormSheet, Text, DateField, Select, openSheet, toast } from '../ui.js';
-import { Sketch, Icon, Paw, PeekCat, PeekPaws, FaceCat, celebrate } from '../doodles.js';
+import { Button, Photo, Section, FormSheet, Text, DateField, Select, openSheet, toast } from '../ui.js';
+import { Sketch, Icon, Paw, celebrate } from '../doodles.js';
+import { PeekCat, PeekPaws, CatFace, COATS, BREEDS, coatOf, knownBreed } from '../cats.js';
 import { PhotoButton } from './addphotos.js';
 import { openViewer } from './viewer.js';
 import { openNote } from './diary.js';
@@ -13,12 +14,11 @@ const SAYS = ['miau', '¿comida?', 'prrrr', 'mrrp', 'no.', '¡esa mano!', 'zzz�
 
 export function HomeView() {
   const p = profile();
-  const day = dayAtHome();
   const photoToday = coverOf(today());
   const next = dosesDue()[0];
   const pending = Object.keys(LISTS).map(k => [k, todos(k).filter(t => !t.done)]).filter(([, l]) => l.length);
-  return html`<${Page} tone="pink" title=${day ? `Día ${day} en casa` : `¡Hola, ${p.name}!`}
-      actions=${html`<a class="round" href="#/ajustes" aria-label="Ajustes"><${Icon} name="gear" size=${22} w=${2.1} /></a>`}>
+  return html`<div class="page">
+    <h1 class="sr">Carnet de ${p.name}</h1>
     <${InstallTip} />
     <${Carnet} p=${p} />
     ${!hasProfile() && html`<${Button} kind="main" icon="pencil" class="wide" onClick=${editProfile}>Rellenar su carnet</${Button}>`}
@@ -40,7 +40,7 @@ export function HomeView() {
         ${pending.map(([k, l]) => html`<a class="line" href=${`#/pendientes/${k}`} key=${k}>
           <b>${LISTS[k].label}</b><span>${l.slice(0, 3).map(t => t.text).join(', ')}${l.length > 3 ? ` y ${plural(l.length - 3, 'cosa')} más` : ''}</span></a>`)}
       </${Sketch}></${Section}>`}
-  </${Page}>`;
+  </div>`;
 }
 
 const Datum = ({ k, v }) => html`<div class="datum"><dt>${k}</dt><dd>${v || '¿?'}</dd></div>`;
@@ -51,6 +51,8 @@ function Carnet({ p }) {
   const [say, setSay] = useState('');
   const photo = photos()[0];
   const weight = weights()[0];
+  const day = dayAtHome();
+  const coat = coatOf(p);
   const flip = () => { setBack(!back); setBoil(b => b + 1); };
   const poke = () => {
     const word = SAYS.filter(s => s !== say)[Math.floor(Math.random() * (SAYS.length - 1))];
@@ -63,8 +65,9 @@ function Carnet({ p }) {
   const facts = [['Raza', p.breed], ['Color', p.color], ['Nació', short(p.birth, true)], ['Llegó a casa', short(p.arrival, true)], ['Esterilizado', p.neutered], ['Microchip', p.chip], ['Alergias', p.allergies], ['Veterinario', p.vet]];
 
   return html`<div class="carnet-wrap">
-    <button class="peeker" onClick=${poke} aria-label=${`Tocar a ${p.name}`}><${PeekCat} happy=${!!say} /></button>
-    <${PeekPaws} />
+    <a class="round to-settings" href="#/ajustes" aria-label="Ajustes"><${Icon} name="gear" size=${22} w=${2.1} /></a>
+    <button class="peeker" onClick=${poke} aria-label=${`Tocar a ${p.name}`}><${PeekCat} coat=${coat} happy=${!!say} /></button>
+    <${PeekPaws} coat=${coat} />
     ${say && html`<span class="says" role="status">${say}</span>`}
     <div class=${`carnet${back ? ' flipped' : ''}`}>
       <${Sketch} class="face front" r=${24} amp=${1.7} seed=${7} stroke=${2.4} fill="var(--card)" boil=${boil} inert=${back}>
@@ -73,7 +76,7 @@ function Carnet({ p }) {
         <div class="carnet-main">
           <${Sketch} as="button" class="mug" r=${10} seed=${13} fill="var(--sheet)" boil=${boil} aria-label=${photo ? 'Ver la foto' : 'Aún sin foto'}
             onClick=${() => (photo ? openViewer(photos().map(x => x.id)) : toast('Añade una foto y saldrá aquí'))}>
-            ${photo ? html`<${Photo} key=${photo.id} id=${photo.id} size="full" alt=${`${p.name}, ${short(photo.date)}`} />` : html`<${FaceCat} />`}
+            ${photo ? html`<${Photo} key=${photo.id} id=${photo.id} size="full" alt=${`${p.name}, ${short(photo.date)}`} />` : html`<${CatFace} coat=${coat} />`}
           </${Sketch}>
           <div class="carnet-data">
             <div class="cat-name">${p.name}</div>
@@ -82,7 +85,8 @@ function Carnet({ p }) {
               <${Datum} k="Sexo" v=${p.sex} />
               <${Datum} k="Nació" v=${short(p.birth, true)} />
               <${Datum} k="Peso" v=${weight && kg(weight.kg)} />
-              <div class="datum wide"><dt>Oficio</dt><dd>${p.job || 'Gato'}</dd></div>
+              <${Datum} k="Oficio" v=${p.job || 'Gato'} />
+              <${Datum} k="En casa" v=${day && `Día ${day}`} />
             </dl>
           </div>
         </div>
@@ -108,8 +112,12 @@ const Guilloche = () => html`<svg class="guilloche" viewBox="0 0 360 260" preser
 
 export const editProfile = () => openSheet(({ close }) => html`<${ProfileForm} close=${close} />`);
 
+const OTHER = 'otra';
 function ProfileForm({ close }) {
   const [p, set] = useState(profile());
+  const [other, setOther] = useState(!!p.breed && !knownBreed(p.breed));
+  const first = useRef(coatOf(p)).current; // his current drawing goes first, and stays put while choosing
+  const coats = Object.entries(COATS).sort((a, b) => (b[1] === first) - (a[1] === first));
   const on = k => v => set({ ...p, [k]: v });
   const save = () => {
     const { updatedAt, createdAt, ...rest } = p;
@@ -125,7 +133,12 @@ function ProfileForm({ close }) {
     <${DateField} label="Nació" hint="Si no lo sabes exacto, pon una fecha aproximada." value=${p.birth} max=${today()} onChange=${on('birth')} />
     <${Select} label="Sexo" value=${p.sex} onChange=${on('sex')} options=${[['Macho', 'Macho'], ['Hembra', 'Hembra']]} />
     <${Text} label="Oficio" value=${p.job} placeholder="Jefe de la casa" onChange=${on('job')} />
-    <${Text} label="Raza" value=${p.breed} placeholder="Común europeo, siamés…" onChange=${on('breed')} />
+    <${Select} label="Raza" value=${other ? OTHER : knownBreed(p.breed)} options=${[['', 'Sin apuntar'], ...Object.keys(BREEDS).map(b => [b, b]), [OTHER, 'Otra…']]}
+      onChange=${v => { setOther(v === OTHER); set({ ...p, breed: v === OTHER ? '' : v, coat: '' }); }} />
+    ${other && html`<${Text} label="¿Cuál?" value=${p.breed} onChange=${on('breed')} />`}
+    <div class="field"><span id="coat-label">Su dibujo</span>
+      <div class="coats" role="group" aria-labelledby="coat-label">${coats.map(([k, c]) => html`<button type="button" key=${k} aria-label=${c.label} aria-pressed=${c === coatOf(p)} onClick=${() => set({ ...p, coat: k })}><${CatFace} coat=${c} /></button>`)}</div>
+      <small>${coatOf(p).label}. Cambia solo al elegir la raza, pero si no se le parece puedes escoger otro.</small></div>
     <${Text} label="Color" value=${p.color} placeholder="Negro con calcetines blancos…" onChange=${on('color')} />
     <${Select} label="Esterilizado" value=${p.neutered} onChange=${on('neutered')} options=${[['', 'Sin apuntar'], ['Sí', 'Sí'], ['Todavía no', 'Todavía no']]} />
     <${Text} label="Microchip" value=${p.chip} inputmode="numeric" onChange=${on('chip')} />

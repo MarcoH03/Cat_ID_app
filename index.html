@@ -6,8 +6,14 @@
   <title>Anakin</title>
   <meta name="description" content="El carnet, el álbum, la cartilla y el diario de Anakin." />
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#f6f8ff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#14162e" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#fbe9ef" />
+  <script>
+    // Before anything is drawn, so the app doesn't open in the wrong mode for an instant (see js/theme.js).
+    try {
+      var t = localStorage.getItem('anakin.theme');
+      document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (e) {}
+  </script>
   <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />

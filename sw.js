@@ -1,13 +1,13 @@
 // Service worker: makes the app open instantly and work offline.
 // Bump VERSION whenever app files change so installed copies update.
-const VERSION = 'v1';
+const VERSION = 'v2';
 // Other apps on the same github.io address share this storage: only touch what starts with this.
 const PREFIX = 'anakin-';
 const SHELL = PREFIX + VERSION;
 
 const ASSETS = [
   './', 'manifest.webmanifest', 'css/app.css', 'fonts/shantell-sans.woff2',
-  'js/app.js', 'js/store.js', 'js/db.js', 'js/dates.js', 'js/photos.js', 'js/doodles.js', 'js/ui.js', 'js/reminders.js', 'js/backup.js', 'js/cloud.js',
+  'js/app.js', 'js/store.js', 'js/db.js', 'js/dates.js', 'js/photos.js', 'js/doodles.js', 'js/cats.js', 'js/theme.js', 'js/ui.js', 'js/reminders.js', 'js/backup.js', 'js/cloud.js',
   'js/views/home.js', 'js/views/photos.js', 'js/views/addphotos.js', 'js/views/viewer.js', 'js/views/health.js', 'js/views/diary.js', 'js/views/todos.js', 'js/views/settings.js',
   'js/vendor/preact-htm.js', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
 ];

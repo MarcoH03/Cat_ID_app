@@ -1,5 +1,6 @@
-import { html, render, useState, useEffect } from './vendor/preact-htm.js';
-import { load, onSaveError } from './store.js';
+import { html, render, useState, useEffect, useLayoutEffect } from './vendor/preact-htm.js';
+import { load, onSaveError, settings } from './store.js';
+import { applyTheme } from './theme.js';
 import { Overlays, useStore, closeTop, toast } from './ui.js';
 import { Icon, Sketch } from './doodles.js';
 import { updateBadge } from './reminders.js';
@@ -49,6 +50,7 @@ function App() {
   useEffect(updateBadge);
   const View = VIEWS[root] || HomeView;
   const tab = TABS.some(t => t[0] === root) ? root : '';
+  useLayoutEffect(() => applyTheme(settings.theme, TABS.find(t => t[0] === tab)[3]), [settings.theme, tab]);
   return html`
     <main key=${root}><${View} list=${arg} /></main>
     <nav class="dock" aria-label="Secciones"><${Sketch} class="dock-in" r=${30} seed=${17} amp=${1.5}>
@@ -73,4 +75,11 @@ load().then(() => {
   root.textContent = 'No pude abrir los datos guardados. Cierra la app del todo y vuelve a abrirla.';
 });
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(e => console.warn(e));
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker;
+  sw.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(e => console.warn(e));
+  // A new version is ready: offer it instead of reloading by surprise while something's being written.
+  if (sw.controller) sw.addEventListener('controllerchange', () => toast('Hay una versión nueva de la app', { action: 'Actualizar', onAction: () => location.reload(), ms: 15000 }), { once: true });
+}

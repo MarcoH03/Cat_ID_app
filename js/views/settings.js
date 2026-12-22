@@ -68,6 +68,10 @@ export function SettingsView() {
 
   return html`<${Page} title="Ajustes" tone="pink" back="#/">
     <${Sketch} class="lines" seed=${91} fill="var(--sheet)"><${Line} icon="card" title="Editar su carnet" onClick=${editProfile} /></${Sketch}>
+    <${Section} title="Colores">
+      <${Tabs} label="Modo claro u oscuro" value=${settings.theme} onChange=${v => setSetting('theme', v)} options=${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']]} />
+      <p class="hint">${settings.theme === 'auto' ? 'Cambia a la vez que el iPhone.' : 'Se queda siempre así, tenga lo que tenga el iPhone.'}</p>
+    </${Section}>
     <${Section} title="Que no se pierda nada">
       <${Sketch} class="lines" seed=${92} fill="var(--sheet)">
         <a class="line" href="#/sync"><${Icon} name="cloud" size=${22} /><span class="grow"><b>Sincronización</b><small>${cloudText()}</small></span><${Icon} name="next" size=${16} /></a>

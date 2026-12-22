@@ -2,7 +2,7 @@
 // Every record is { id, type, updatedAt, … }. Deleting leaves { id, type, deleted } behind so a
 // deletion reaches your other devices when sync is on.
 //
-//   profile (one)  name, birth, arrival, sex, breed, color, job, chip, neutered, vet, vetPhone, allergies
+//   profile (one)  name, birth, arrival, sex, breed, coat, color, job, chip, neutered, vet, vetPhone, allergies
 //   photo          date, takenAt, caption, fav, w, h, srcSize
 //   dose           kind, name, due, time, done, repeat, clinic, notes
 //   weight         date, kg
@@ -26,7 +26,8 @@ export const byId = id => { const i = items.get(id); return i && !i.deleted ? i 
 export const everything = () => [...items.values()];
 const ofType = type => memo(type, () => [...items.values()].filter(i => i.type === type && !i.deleted));
 
-export let settings = { calendarView: 'calendar' };
+const DEFAULTS = { calendarView: 'calendar', theme: 'auto' };
+export let settings = { ...DEFAULTS };
 
 export async function load() {
   for (const i of await db.all('items')) items.set(i.id, i);
@@ -90,7 +91,7 @@ export async function merge(incoming) {
 export async function eraseAll() {
   await db.wipe();
   items.clear();
-  settings = { calendarView: 'calendar' };
+  settings = { ...DEFAULTS };
   emit('settings');
 }
 
@@ -100,7 +101,7 @@ export const touch = () => emit('files');
 // ---------- Anakin ----------
 
 export const BLANK_PROFILE = {
-  id: 'profile', type: 'profile', name: 'Anakin', sex: 'Macho', birth: '', arrival: '', breed: '', color: '',
+  id: 'profile', type: 'profile', name: 'Anakin', sex: 'Macho', birth: '', arrival: '', breed: '', coat: '', color: '',
   job: 'El Elegido', chip: '', neutered: '', vet: '', vetPhone: '', allergies: '',
 };
 export const profile = () => ({ ...BLANK_PROFILE, ...byId('profile') });
